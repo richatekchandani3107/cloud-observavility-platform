@@ -1,0 +1,60 @@
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: app-metrics-collector
+  namespace: opentelemetry-operator-system
+spec:
+  mode: deployment
+  env:
+    - name: OTLP_GATEWAY_HOSTNAME
+      value: {{ .Values.hostname | quote }}
+  resources:
+    limits:
+      cpu: 200m
+      memory: 500Mi
+    requests:
+      cpu: 100m
+      memory: 500Mi
+
+  config:
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: 0.0.0.0:4317
+          http:
+            endpoint: 0.0.0.0:4318
+
+    processors:
+      memory_limiter:
+        limit_mib: 400
+        spike_limit_mib: 50
+        check_interval: 5s
+      batch: {}
+
+    exporters:
+      debug:
+        verbosity: detailed
+      otlp/newrelic:
+        endpoint: https://otlp.nr-data.net:4317
+        headers:
+          api-key: 673bd23a305227fad2d1428603abe788FFFFNRAL
+        compression: zstd
+      prometheus:
+        endpoint: "0.0.0.0:9464"
+
+    extensions:
+      health_check:
+        endpoint: 0.0.0.0:13133
+
+    service:
+      extensions: [health_check]  # enable health check extension
+      pipelines:
+        metrics:
+          receivers: [otlp]
+          processors: [memory_limiter, batch]
+          exporters: [debug, prometheus, otlp/newrelic]
+        traces:
+          receivers: [otlp]
+          processors: [memory_limiter, batch]
+          exporters: [debug, otlp/newrelic]

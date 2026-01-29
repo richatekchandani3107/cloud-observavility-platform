@@ -1,0 +1,23 @@
+apiVersion: v2
+name: incident-service
+description: Incident Management Microservice Helm Chart
+type: application
+version: 0.1.0
+appVersion: "1.16.0"
+icon: https://raw.githubusercontent.com/cncf/artwork/master/projects/kubernetes/icon/color/kubernetes-icon-color.png
+
+maintainers:
+  - name: Richa Tekchandani
+    email: richatekchandani08@gmail.com
+
+dependencies:
+  - name: postgresql
+    version: "13.2.24"
+    repository: https://charts.bitnami.com/bitnami
+    condition: postgresql.enabled
+
+keywords:
+  - incident-management
+  - microservices
+  - observability
+

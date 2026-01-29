@@ -1,0 +1,37 @@
+# Development overrides
+replicaCount: 1
+
+image:
+  repository: incident-service
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "100m"
+  limits:
+    memory: "512Mi"
+    cpu: "250m"
+
+autoscaling:
+  enabled: false
+
+postgresql:
+  enabled: true
+  auth:
+    username: postgres
+    password: devpassword
+    database: incident_db
+  primary:
+    persistence:
+      enabled: false  # Use emptyDir for dev
+
+env:
+  - name: SPRING_PROFILES_ACTIVE
+    value: "development"
+  - name: LOG_LEVEL
+    value: "DEBUG"
+
+serviceMonitor:
+  enabled: false

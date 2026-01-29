@@ -1,0 +1,5 @@
+com/platform/incident/repository/IncidentRepository.class
+com/platform/incident/dto/UpdateIncidentRequest.class
+com/platform/incident/entity/Incident$Status.class
+com/platform/incident/entity/Incident.class
+com/platform/incident/entity/Incident$Severity.class
