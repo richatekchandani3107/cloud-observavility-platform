@@ -1,0 +1,38 @@
+minikube
+1. brew install minikube
+2. minikube version
+3. minikube start cpus=4 memory=8194 disk-size=20g driver=docker
+
+
+java app run
+1. mvn clean install -DskipTests
+
+
+
+docker compose
+1. docker-compose up -d
+2. docker-compose ps
+3. docker-compose logs incident-service --tail 20
+4. docker-compose exec incident-service /bin/bash
+5. docker-compose restart incident-service
+6. docker-compose stop incident-service
+7. docker-compose rm -f incident-service
+8. docker-compose down -v
+
+Docker build and run
+1. docker build -t incident-service:1.0.0 .
+2. docker run -d \
+     --name incident-service \
+     -p 8081:8081 \
+     -e DATABASE_URL=jdbc:postgresql://host.docker.internal:5432/incident_db \
+     -e DATABASE_USERNAME=postgres \
+     -e DATABASE_PASSWORD=postgres \
+     incident-service:1.0.0
+
+
+Make commands
+1. make shell           # Get shell in incident-service
+2. make psql            # Connect to PostgreSQL
+3. make logs-live       # Watch logs
+4. make compose-restart # Restart service
+5. make debug           # Interactive debugging

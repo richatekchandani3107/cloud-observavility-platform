@@ -47,3 +47,40 @@ local-db: ## Start local PostgreSQL
 clean: ## Clean build artifacts
 	mvn clean
 	docker rmi $(DOCKER_REGISTRY)/$(APP_NAME):$(VERSION) || true
+
+# ... existing targets ...
+
+.PHONY: shell psql logs-live compose-restart
+
+shell: ## Open bash shell in incident-service container
+	docker exec -it incident-service /bin/bash
+
+shell-postgres: ## Open bash shell in postgres container
+	docker exec -it incident-postgres /bin/bash
+
+psql: ## Connect to PostgreSQL database
+	docker exec -it incident-postgres psql -U postgres -d incident_db
+
+logs-live: ## Follow logs in real-time
+	docker-compose logs -f incident-service
+
+compose-restart: ## Restart incident-service
+	docker-compose restart incident-service
+
+compose-rebuild: ## Rebuild and restart incident-service
+	docker-compose stop incident-service
+	docker-compose rm -f incident-service
+	docker build -t incident-service:1.0.0 .
+	docker-compose up -d incident-service
+
+debug: ## Run container interactively without starting app
+	docker-compose stop incident-service
+	docker run -it --rm \
+		--network incident-management_default \
+		-p 8081:8081 \
+		-e DATABASE_URL=jdbc:postgresql://postgres:5432/incident_db \
+		-e DATABASE_USERNAME=postgres \
+		-e DATABASE_PASSWORD=postgres \
+		-e OTEL_TRACES_EXPORTER=none \
+		incident-service:1.0.0 \
+		/bin/bash
