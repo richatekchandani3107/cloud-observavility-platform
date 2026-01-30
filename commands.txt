@@ -8,6 +8,53 @@ java app run
 1. mvn clean install -DskipTests
 
 
+App test
+
+# Test create incident
+curl -X POST http://localhost:8081/api/v1/incidents \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Database Connection Issue",
+    "description": "Unable to connect to production database",
+    "severity": "HIGH",
+    "reportedBy": "ops@example.com"
+  }'
+
+# Get incidents
+curl http://localhost:8081/api/v1/incidents
+
+# Check Prometheus metrics
+curl http://localhost:8081/actuator/prometheus
+
+# Update incident
+curl -X PUT http://localhost:8081/api/v1/incidents/INC-FF61C1A0 \
+  -H "Content-Type: application/json" \
+  -d '{"status":"IN_PROGRESS","assignedTo":"oncall@example.com"}' | jq
+
+# Create high severity incident
+curl -X POST http://localhost:8081/api/v1/incidents \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title":"Production Database Down",
+    "severity":"CRITICAL",
+    "reportedBy":"monitoring@example.com",
+    "description":"Database not responding"
+  }' | jq
+
+# Create an incident to generate traces
+curl -X POST http://localhost:8081/api/v1/incidents \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Test Tracing",
+    "description": "Verify OpenTelemetry works",
+    "severity": "MEDIUM",
+    "reportedBy": "test@example.com"
+  }'
+
+# Filter by status
+curl "http://localhost:8081/api/v1/incidents?status=OPEN" | jq
+
+
 
 docker compose
 1. docker-compose up -d
